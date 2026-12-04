@@ -27,6 +27,13 @@ button:not(:disabled){cursor:pointer}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 </style>
 </helmet>
+<sc-if value="{{ closedView }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:50;background:linear-gradient(160deg,#F3F6FA 0%,#EAF1FA 60%,#E2ECF8 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;">
+    <div style="font-size:22px;font-weight:700;color:#0F2E66;">ปิดหน้าเช็คชื่อแล้ว</div>
+    <div style="font-size:15px;color:#42526B;line-height:1.6;max-width:360px;">ปิดแท็บหรือกดย้อนกลับเพื่อออกจากหน้านี้ได้เลย</div>
+    <button onClick="{{ onReopen }}" style="margin-top:6px;height:44px;padding:0 18px;border-radius:12px;border:1px solid #D6E0EC;background:#fff;color:#1559B3;font-size:14px;font-weight:700;">กลับไปหน้าเช็คชื่อ</button>
+  </div>
+</sc-if>
 <div style="min-height:100vh;display:flex;flex-direction:column;font-size:15px;background:linear-gradient(160deg,#F3F6FA 0%,#EAF1FA 60%,#E2ECF8 100%);">
 <sc-if value="{{ showDemo }}" hint-placeholder-val="{{ false }}">
   <div style="background:#FFF4DC;color:#7A4F00;padding:7px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12px;font-weight:600;">
@@ -37,7 +44,7 @@ button:not(:disabled){cursor:pointer}
 <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:clamp(12px,4vw,48px) 14px 20px;">
   <div style="width:100%;max-width:520px;background:#fff;border-radius:28px;box-shadow:0 30px 80px rgba(21,89,179,.10);overflow:hidden;display:flex;flex-direction:column;">
     <div style="background:linear-gradient(160deg,#2A79D6 0%,#1559B3 50%,#0F2E66 100%);color:#fff;padding:22px 24px;display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;align-items:center;gap:10px;"><img src="assets/pwa-wordmark-white.png" alt="PWA" style="height:30px;width:auto;"><span style="flex:1;"></span><span style="font-size:12px;font-weight:700;letter-spacing:2.4px;opacity:.85;">CHECK-IN</span></div>
+      <div style="display:flex;align-items:center;gap:10px;"><img src="assets/pwa-wordmark-white.png" alt="PWA" style="height:30px;width:auto;"><span style="flex:1;"></span><span style="font-size:12px;font-weight:700;letter-spacing:2.4px;opacity:.85;">CHECK-IN</span><button onClick="{{ onClose }}" aria-label="ปิดหน้าเช็คชื่อ" title="ปิดหน้าเช็คชื่อ" style="width:36px;height:36px;margin-left:6px;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;">×</button></div>
       <div style="font-size:20px;font-weight:700;line-height:1.35;text-wrap:pretty;">{{ title }}</div>
       <div style="font-size:13px;opacity:.85;">{{ meta }}</div>
     </div>
@@ -57,6 +64,13 @@ button:not(:disabled){cursor:pointer}
           </sc-for>
         </div>
 
+        <sc-if value="{{ hasCd }}" hint-placeholder-val="{{ false }}">
+          <div role="timer" aria-live="off" style="border-radius:16px;background:linear-gradient(160deg,#EEF4FC 0%,#E2ECF8 100%);border:1px solid #CFE0F5;padding:16px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;">
+            <div style="font-size:13.5px;font-weight:700;color:#1559B3;">ระบบพร้อมเช็คชื่อในอีก</div>
+            <div style="font-size:40px;font-weight:700;color:#0F2E66;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.15;">{{ cdText }}</div>
+            <div style="font-size:13px;color:#42526B;line-height:1.5;">{{ cdLabel }}</div>
+          </div>
+        </sc-if>
         <sc-if value="{{ isCode }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;flex-direction:column;gap:14px;animation:riseIn .35s ease;">
             <div style="display:flex;flex-direction:column;gap:8px;">
@@ -99,6 +113,7 @@ button:not(:disabled){cursor:pointer}
             <div style="font-size:16px;font-weight:700;">{{ name }}</div>
             <div style="font-size:14px;color:#42526B;">{{ doneSession }} · เวลา {{ doneAt }} น.</div>
             <sc-if value="{{ isLate }}" hint-placeholder-val="{{ false }}"><div style="width:100%;padding:12px 14px;border-radius:14px;background:#FDF0E4;border:1px solid #F2C99A;color:#8A4300;font-size:14.5px;font-weight:600;line-height:1.6;">คุณเข้ามาลงทะเบียนสาย · เวลาเริ่มอบรม {{ lateStart }} น.</div></sc-if>
+            <button onClick="{{ onClose }}" style="margin-top:8px;width:100%;height:54px;border-radius:16px;border:none;background:#1559B3;color:#fff;font-size:16px;font-weight:700;box-shadow:0 12px 26px rgba(21,89,179,.22);">ปิดหน้าเช็คชื่อ</button>
           </div>
         </sc-if>
       </sc-if>
@@ -115,7 +130,8 @@ class Component extends DCLogic {
   get N(){return window.NOM2;}
   componentDidMount(){const files=['./nom2-config.js','./nom2-core.js'];
     const load=i=>{if(window.NOM2)return this.boot();if(i>=files.length)return;const sc=document.createElement('script');sc.src=files[i];sc.onload=()=>load(i+1);sc.onerror=()=>this.setState({boot:false,err:'โหลดระบบไม่สำเร็จ'});document.head.appendChild(sc);};
-    load(window.NOM2_CONFIG?1:0);this.iv=setInterval(()=>this.setState({now:Date.now()}),20000);}
+    load(window.NOM2_CONFIG?1:0);this.iv=setInterval(()=>this.setState({now:Date.now()}),1000);}
+  closePage(){try{window.close();}catch(e){}setTimeout(()=>{if(!window.closed)this.setState({closed:true});},300);}
   componentWillUnmount(){clearInterval(this.iv);}
   async boot(){const N=this.N;let cid=(new URL(location.href).searchParams.get('c')||'').toUpperCase();
     if(!cid&&!N.LIVE){const r=await N.api('open');const x=r.ok&&r.courses.find(z=>z.course.checkin&&z.course.checkin.on);if(x)cid=x.course.id;}
@@ -130,7 +146,7 @@ class Component extends DCLogic {
     try{const r=await this.N.api('ciSubmit',{c:this.cid,code:s.emp.code||s.code});if(!r.ok)return this.setState({busy:false,ferr:r.error});
       this.setState({busy:false,step:'done',ok:r});}catch(e){this.setState({busy:false,ferr:'เชื่อมต่อระบบไม่สำเร็จ กรุณากดอีกครั้ง'});}}
   renderVals(){const s=this.state,N=this.N,info=s.info;
-    const base={loading:s.boot,notFound:!s.boot&&!info,loadErr:s.err,ready:!s.boot&&!!info,title:info?info.course.title:'ระบบเช็คชื่อผู้เข้าอบรม',meta:'',showDemo:!!N&&!N.LIVE,demoCodes:[],demoHint:'',coordText:'กองฝึกอบรมภูมิภาค 2 · การประปาส่วนภูมิภาค'};
+    const base={loading:s.boot,notFound:!s.boot&&!info,loadErr:s.err,ready:!s.boot&&!!info,title:info?info.course.title:'ระบบเช็คชื่อผู้เข้าอบรม',meta:'',showDemo:!!N&&!N.LIVE,demoCodes:[],demoHint:'',coordText:'กองฝึกอบรมภูมิภาค 2 · การประปาส่วนภูมิภาค',onClose:()=>this.closePage(),closedView:!!s.closed,onReopen:()=>this.setState({closed:false}),hasCd:false,cdText:'',cdLabel:''};
     if(!info)return base;const c=info.course,now=s.now+s.off,sess=info.sessions.map(x=>Object.assign({},x,{state:N.ciWin(x,now)}));
     const open=sess.filter(x=>x.state==='open'),doneIds=(s.step==='done'&&s.ok?[{session:(sess.find(x=>x.label===s.ok.session)||{}).id}]:[]).concat(s.done).map(d=>d.session);
     const P={open:['เปิดเช็คชื่อ','#E7F5EE','#12805C'],soon:['ยังไม่ถึงเวลา','#EEF4FC','#1559B3'],done:['สิ้นสุดแล้ว','#F1F4F8','#5A6B85']};
@@ -140,7 +156,9 @@ class Component extends DCLogic {
       coordText:c.coord&&c.coord.name?'มีปัญหาเช็คชื่อ ติดต่อ '+c.coord.name+(c.coord.phone?' · โทร '+c.coord.phone:''):base.coordText,
       sessions:showS.map(x=>{const ck=doneIds.indexOf(x.id)>=0,p=ck?['เช็คชื่อแล้ว','#E7F5EE','#12805C']:P[x.state];return {key:x.id,label:x.label,time:N.fmtDs(N.toMs(x.date))+' · '+x.start+'–'+x.end+' น.',pill:p[0],pBg:p[1],pFg:p[2],
         mark:ck?'✓':'',dotBg:ck?'#12805C':'#fff',dotBd:ck?'#12805C':x.state==='open'?'#1E9E6E':'#CFD8E3',bd:x.state==='open'?'#CBEBDB':'#E6EAF2',bg:x.state==='open'?'#F4FBF7':'#fff',fg:x.state==='done'?'#8A97A8':'#0F1B2D'};}),
-      isCode:s.step==='code',isConfirm:s.step==='confirm',isDone:s.step==='done',busy:s.busy,hasErr:!!s.ferr,err:s.ferr,
+      isCode:s.step==='code',...(()=>{if(open.length||s.step==='done')return {};const nx=sess.filter(x=>x.state==='soon').map(x=>({x,t:N.ciOpenAt(x)})).sort((a,b)=>a.t-b.t)[0];if(!nx)return {};
+        const left=Math.max(0,Math.ceil((nx.t-now)/1000)),d=Math.floor(left/86400),h=Math.floor(left%86400/3600),m=Math.floor(left%3600/60),sc=left%60,op=new Date(nx.t);
+        return {hasCd:true,cdText:(d?d+' วัน ':'')+pad(h)+':'+pad(m)+':'+pad(sc),cdLabel:nx.x.label+' · เปิดเช็คชื่อ '+N.fmtDs(nx.t)+' เวลา '+pad(op.getHours())+':'+pad(op.getMinutes())+' น.'};})(),isConfirm:s.step==='confirm',isDone:s.step==='done',busy:s.busy,hasErr:!!s.ferr,err:s.ferr,
       code:s.code,codeBd:s.ferr&&s.step==='code'?'#E3A3AC':'#D6E0EC',onCode:ev=>this.setState({code:ev.target.value.replace(/\D/g,'').slice(0,6),ferr:''}),onCodeKey:ev=>{if(ev.key==='Enter')this.find();},onFind:()=>this.find(),
       av:String(e.name||'?').replace(/^(นางสาว|นาย|นาง)/,'').slice(0,1),name:e.name||'',pos:[e.pos,e.level?'ระดับ '+e.level:''].filter(Boolean).join(' · '),unit:[e.unit,e.affil].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '),empCode:e.code||s.code,
       onNotMe:()=>this.setState({step:'code',code:'',emp:null,ferr:''}),canSubmit:open.length>0,noOpen:!open.length,

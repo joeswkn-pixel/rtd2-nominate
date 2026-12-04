@@ -43,7 +43,8 @@ const affOrd=k=>{const i=AFFILS.findIndex(x=>x.key===String(k));return i<0?999:i
 const fcfsRegions=c=>Object.keys(c.regionSeats||{}).filter(k=>+c.regionSeats[k]>0).sort((a,b)=>affOrd(a)-affOrd(b));
 const regionSum=(c,ranked)=>fcfsRegions(c).map(k=>{const rs=ranked.filter(r=>String(r.region)===k);return {region:+k,seats:+c.regionSeats[k],taken:rs.filter(r=>r.st==='seat').length,wait:rs.filter(r=>r.st==='wait').length};});
 const ciLate=(s,at)=>Number(String(s.start).split(':')[0])<12&&at>=toMs(s.date,s.start)+6e4, // ช่วงเช้า: ลงเวลาหลังเวลาเริ่ม = สาย
-ciWin=(s,now)=>{const st=toMs(s.date,s.start),a=Math.min(st-30*6e4,toMs(s.date,Number(String(s.start).split(':')[0])<12?'07:00':'12:30')),b=toMs(s.date,s.end);return now<a?'soon':now>b?'done':'open';};
+ciOpenAt=s=>Math.min(toMs(s.date,s.start)-30*6e4,toMs(s.date,Number(String(s.start).split(':')[0])<12?'07:00':'12:30')), // เวลาเปิดเช็คชื่อของแต่ละช่วง
+ciWin=(s,now)=>{const a=ciOpenAt(s),b=toMs(s.date,s.end);return now<a?'soon':now>b?'done':'open';};
 const normCode=c=>{c=String(c==null?'':c).trim();return /^\d+$/.test(c)?String(Number(c)):c;};
 const isClosed=c=>!c||c.status!=='open'||Date.now()>c.deadline;
 const active=(c,r)=>c.type==='fcfs'?r.status!=='withdrawn':c.type==='confirm'?(r.status==='absent'?!!r.sub:(r.status==='attend'||!!c.defaultAttend)):c.type==='nominate'?!!r.selected:true;
@@ -344,7 +345,7 @@ const formUrl=(cid,view)=>{let b=String(CFG.FORM_URL||'').trim();if(!b)b=locatio
 
 const sib=(file,cid)=>{let b=String(CFG.FORM_URL||'').trim()||location.href;b=b.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1)+encodeURIComponent(file);const q=[];if(cid)q.push('c='+encodeURIComponent(cid));if(DEMO_Q){try{const p=new URL(location.href).searchParams;q.push(p.has('mock')?'mock':'demo');}catch(e){}}return b+(q.length?'?'+q.join('&'):'');};
 const fcfsUrl=cid=>sib(CFG.FCFS_PAGE||'Self Registration FCFS.dc.html',cid),checkinUrl=cid=>sib(CFG.CHECKIN_PAGE||'Check-in.dc.html',cid);
-window.NOM2={CFG,LIVE,api,formUrl,fcfsUrl,checkinUrl,ciLate,FORMATS,APPS,appName,placeText,maskEmail,fcfsPhase,fcfsRank,fcfsRegions,AFFILS,regionLabel,regionSum,ciWin,pad4,fmtD,fmtDw,fmtDs,fmtDT,fmtRange,hm,iso,toMs,leftText,REASONS,TYPES,WHO,normCode,isClosed,active,reasonText,validate,
+window.NOM2={CFG,LIVE,api,formUrl,fcfsUrl,checkinUrl,ciLate,ciOpenAt,FORMATS,APPS,appName,placeText,maskEmail,fcfsPhase,fcfsRank,fcfsRegions,AFFILS,regionLabel,regionSum,ciWin,pad4,fmtD,fmtDw,fmtDs,fmtDT,fmtRange,hm,iso,toMs,leftText,REASONS,TYPES,WHO,normCode,isClosed,active,reasonText,validate,
   demoCodes:[{code:DEMO.mgr.code,label:'ผจก.สาขาขอนแก่น'},{code:DEMO.mgr2.code,label:'ผจก.สาขาหนองคาย'},{code:DEMO.staff.code,label:'พนักงาน สาขาขอนแก่น'},{code:DEMO.qc.code,label:'นักวิทย์ งคน.6'},{code:BASE.emps.find(e=>e.region===0).code,label:'พนักงาน สนญ.'}],
   demoUsers:[{email:'admin.rtc2@pwa.co.th',label:'ผู้ดูแลระบบ'},{email:'kanokporn.s@pwa.co.th',label:'เจ้าหน้าที่'}],
   resetDemo:()=>MOCK.reset(),UNITS:BASE.units};

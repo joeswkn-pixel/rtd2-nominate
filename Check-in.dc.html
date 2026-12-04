@@ -82,11 +82,6 @@ button:not(:disabled){cursor:pointer}
             </div>
             <button onClick="{{ onNotMe }}" style="align-self:flex-start;margin-top:-6px;border:none;background:none;padding:2px 0;color:#1559B3;font-size:13px;font-weight:600;text-decoration:underline;">ไม่ใช่ฉัน — กรอกรหัสใหม่</button>
             <sc-if value="{{ canSubmit }}" hint-placeholder-val="{{ true }}">
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <label style="font-size:15px;font-weight:700;">รหัสห้อง 4 หลัก</label>
-                <div style="font-size:13px;color:#5A6B85;margin-top:-4px;">ดูรหัสที่วิทยากรแสดงบนจอในห้องประชุมออนไลน์</div>
-                <input value="{{ room }}" onChange="{{ onRoom }}" onKeyDown="{{ onRoomKey }}" inputMode="numeric" maxLength="4" placeholder="• • • •" style="height:72px;border-radius:16px;border:1.5px solid {{ roomBd }};padding:0 18px;font-size:36px;font-weight:700;letter-spacing:14px;text-align:center;font-variant-numeric:tabular-nums;background:#fff;">
-              </div>
               <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 14px;border-radius:14px;background:#FBE9EB;border:1px solid #F3C6CC;color:#7E1B28;font-size:14px;line-height:1.6;">{{ err }}</div></sc-if>
               <button onClick="{{ onSubmit }}" disabled="{{ busy }}" style="height:60px;border-radius:16px;border:none;background:#12805C;color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 26px rgba(18,128,92,.22);">
                 <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}"><span style="width:18px;height:18px;border-radius:50%;border:2.4px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .8s linear infinite;"></span></sc-if>ยืนยันเช็คชื่อ</button>
@@ -103,7 +98,7 @@ button:not(:disabled){cursor:pointer}
             <div style="font-size:24px;font-weight:700;color:#12805C;">{{ doneTitle }}</div>
             <div style="font-size:16px;font-weight:700;">{{ name }}</div>
             <div style="font-size:14px;color:#42526B;">{{ doneSession }} · เวลา {{ doneAt }} น.</div>
-            <button onClick="{{ onAgain }}" style="margin-top:8px;height:48px;padding:0 20px;border-radius:14px;border:1px solid #D6E0EC;background:#fff;color:#1559B3;font-size:14.5px;font-weight:700;">เช็คชื่อให้คนถัดไป</button>
+            <sc-if value="{{ isLate }}" hint-placeholder-val="{{ false }}"><div style="width:100%;padding:12px 14px;border-radius:14px;background:#FDF0E4;border:1px solid #F2C99A;color:#8A4300;font-size:14.5px;font-weight:600;line-height:1.6;">คุณเข้ามาลงทะเบียนสาย · เวลาเริ่มอบรม {{ lateStart }} น.</div></sc-if>
           </div>
         </sc-if>
       </sc-if>
@@ -130,9 +125,9 @@ class Component extends DCLogic {
     this.setState({busy:true,ferr:''});
     try{const r=await this.N.api('ciCheck',{c:this.cid,code});if(!r.ok)return this.setState({busy:false,ferr:r.error});
       this.setState({busy:false,emp:r.emp,done:r.done||[],step:'confirm',room:''});}catch(e){this.setState({busy:false,ferr:'เชื่อมต่อระบบไม่สำเร็จ กรุณาลองใหม่'});}}
-  async submit(){const s=this.state;if(!/^\d{4}$/.test(s.room))return this.setState({ferr:'กรุณากรอกรหัสห้อง 4 หลัก'});
+  async submit(){const s=this.state;
     this.setState({busy:true,ferr:''});
-    try{const r=await this.N.api('ciSubmit',{c:this.cid,code:s.emp.code||s.code,room:s.room});if(!r.ok)return this.setState({busy:false,ferr:r.error});
+    try{const r=await this.N.api('ciSubmit',{c:this.cid,code:s.emp.code||s.code});if(!r.ok)return this.setState({busy:false,ferr:r.error});
       this.setState({busy:false,step:'done',ok:r});}catch(e){this.setState({busy:false,ferr:'เชื่อมต่อระบบไม่สำเร็จ กรุณากดอีกครั้ง'});}}
   renderVals(){const s=this.state,N=this.N,info=s.info;
     const base={loading:s.boot,notFound:!s.boot&&!info,loadErr:s.err,ready:!s.boot&&!!info,title:info?info.course.title:'ระบบเช็คชื่อผู้เข้าอบรม',meta:'',showDemo:!!N&&!N.LIVE,demoCodes:[],demoHint:'',coordText:'กองฝึกอบรมภูมิภาค 2 · การประปาส่วนภูมิภาค'};
@@ -149,11 +144,11 @@ class Component extends DCLogic {
       code:s.code,codeBd:s.ferr&&s.step==='code'?'#E3A3AC':'#D6E0EC',onCode:ev=>this.setState({code:ev.target.value.replace(/\D/g,'').slice(0,6),ferr:''}),onCodeKey:ev=>{if(ev.key==='Enter')this.find();},onFind:()=>this.find(),
       av:String(e.name||'?').replace(/^(นางสาว|นาย|นาง)/,'').slice(0,1),name:e.name||'',pos:[e.pos,e.level?'ระดับ '+e.level:''].filter(Boolean).join(' · '),unit:[e.unit,e.affil].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(' · '),empCode:e.code||s.code,
       onNotMe:()=>this.setState({step:'code',code:'',emp:null,ferr:''}),canSubmit:open.length>0,noOpen:!open.length,
-      noOpenText:sess.some(x=>x.state==='soon')?'ขณะนี้ยังไม่เปิดเช็คชื่อ ระบบเปิดก่อนเริ่มแต่ละช่วง 30 นาที':'ช่วงเช็คชื่อของหลักสูตรนี้สิ้นสุดแล้ว',
-      room:s.room,roomBd:s.ferr&&s.step==='confirm'?'#E3A3AC':'#D6E0EC',onRoom:ev=>this.setState({room:ev.target.value.replace(/\D/g,'').slice(0,4),ferr:''}),onRoomKey:ev=>{if(ev.key==='Enter')this.submit();},onSubmit:()=>this.submit(),
+      noOpenText:sess.some(x=>x.state==='soon')?'ขณะนี้ยังไม่เปิดเช็คชื่อ ช่วงเช้าเปิดตั้งแต่ 07:00 น. ช่วงบ่ายเปิดตั้งแต่ 12:30 น.':'ช่วงเช็คชื่อของหลักสูตรนี้สิ้นสุดแล้ว',
+      onSubmit:()=>this.submit(),isLate:!!(s.ok&&s.ok.late),lateStart:s.ok?s.ok.start||'':'',
       doneTitle:s.ok&&s.ok.already?'เช็คชื่อไว้แล้ว':'เช็คชื่อสำเร็จ',doneSession:s.ok?s.ok.session:'',doneAt:s.ok?(()=>{const d=new Date(s.ok.at);return pad(d.getHours())+':'+pad(d.getMinutes());})():'',
       onAgain:()=>this.setState({step:'code',code:'',emp:null,room:'',ok:null,done:[],ferr:''})});
-    if(!N.LIVE){base.demoHint='รหัสห้องช่วงทดสอบ = 2468';base.demoCodes=N.demoCodes.slice(0,3).map(d=>({key:d.code,label:d.label+' · '+d.code,on:()=>this.setState({code:d.code,ferr:''})}));}
+    if(!N.LIVE){base.demoHint='เลือกรหัสพนักงานตัวอย่าง';base.demoCodes=N.demoCodes.slice(0,3).map(d=>({key:d.code,label:d.label+' · '+d.code,on:()=>this.setState({code:d.code,ferr:''})}));}
     return base;}
 }
 </script>

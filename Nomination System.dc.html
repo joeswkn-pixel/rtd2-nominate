@@ -775,12 +775,8 @@ button{-webkit-tap-highlight-color:transparent}
             <div onClick="{{ x.onSel }}" style="background:#fff;border:2px solid {{ x.bd }};border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;">
               <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><span style="font-size:13.5px;font-weight:700;color:#16233B;">{{ x.label }}</span><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:{{ x.pBg }};color:{{ x.pFg }};white-space:nowrap;">{{ x.pill }}</span></div>
               <div style="font-size:12px;color:#5A6B85;">{{ x.time }}</div>
-              <div style="display:flex;align-items:baseline;gap:6px;"><span style="font-size:24px;font-weight:700;color:#1E5AA8;font-variant-numeric:tabular-nums;">{{ x.n }}</span><span style="font-size:12.5px;color:#5A6B85;">/ {{ x.total }} คน</span><span style="flex:1;"></span><span style="font-size:18px;font-weight:700;letter-spacing:3px;color:#0F3A72;font-variant-numeric:tabular-nums;">{{ x.code }}</span></div>
+              <div style="display:flex;align-items:baseline;gap:6px;"><span style="font-size:24px;font-weight:700;color:#1E5AA8;font-variant-numeric:tabular-nums;">{{ x.n }}</span><span style="font-size:12.5px;color:#5A6B85;">/ {{ x.total }} คน</span><span style="flex:1;"></span><span style="font-size:12.5px;font-weight:700;color:#9A4D00;">{{ x.lateTxt }}</span></div>
               <div style="height:6px;background:#E8EDF4;border-radius:3px;overflow:hidden;"><div style="height:100%;width:{{ x.w }};background:#1E9E6E;border-radius:3px;"></div></div>
-              <div style="display:flex;gap:6px;">
-                <button onClick="{{ x.onShow }}" style="flex:1;height:34px;border:0;border-radius:8px;background:#1E5AA8;color:#fff;font-weight:700;font-size:12.5px;">แสดงรหัสบนจอ</button>
-                <button onClick="{{ x.onRegen }}" style="height:34px;padding:0 10px;border:1px solid #D8DFEA;border-radius:8px;background:#fff;color:#42526B;font-weight:600;font-size:12px;">สุ่มใหม่</button>
-              </div>
             </div>
           </sc-for>
         </div>
@@ -798,7 +794,7 @@ button{-webkit-tap-highlight-color:transparent}
             <div style="padding:10px 16px;background:#E7F5EE;display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;color:#12805C;"><span>เช็คชื่อแล้ว · {{ A.ci.selLabel }}</span><span>{{ A.ci.doneN }} คน</span></div>
             <sc-for list="{{ A.ci.done }}" as="p" hint-placeholder-count="3">
               <div style="display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;padding:8px 16px;border-top:1px solid #EEF1F6;font-size:13px;align-items:baseline;">
-                <span style="color:#8A97A8;">{{ p.no }}</span><div><div style="font-weight:600;">{{ p.name }}</div><div style="font-size:12px;color:#8A97A8;">{{ p.code }} · {{ p.unit }}</div></div><span style="font-size:12px;color:#12805C;font-weight:600;font-variant-numeric:tabular-nums;">{{ p.at }}</span>
+                <span style="color:#8A97A8;">{{ p.no }}</span><div><div style="font-weight:600;">{{ p.name }}</div><div style="font-size:12px;color:#8A97A8;">{{ p.code }} · {{ p.unit }}</div></div><span style="font-size:12px;color:{{ p.atFg }};font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;">{{ p.at }}</span>
               </div>
             </sc-for>
             <sc-if value="{{ A.ci.noDone }}" hint-placeholder-val="{{ false }}"><div style="padding:18px;text-align:center;color:#8A97A8;font-size:13px;">ยังไม่มีผู้เช็คชื่อ</div></sc-if>
@@ -1109,25 +1105,23 @@ button{-webkit-tap-highlight-color:transparent}
             <div data-screen-label="Check-in add-on" style="background:#fff;border:1px solid #E6EAF2;border-radius:16px;padding:20px 22px;box-shadow:0 4px 16px rgba(16,35,59,.06);display:flex;flex-direction:column;gap:12px;">
               <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;">
                 <div style="flex:1 1 220px;"><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:15px;font-weight:700;color:#1E5AA8;">ระบบเช็คชื่อ</span><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#F3E8FA;color:#8E44AD;">ADD-ON</span></div>
-                  <div style="font-size:12.5px;color:#5A6B85;line-height:1.55;text-wrap:pretty;">ผู้เข้าอบรมกรอกรหัสพนักงาน + รหัสห้อง 4 หลักที่วิทยากรแสดงบนจอ · แยกเช็คชื่อรายช่วง</div></div>
+                  <div style="font-size:12.5px;color:#5A6B85;line-height:1.55;text-wrap:pretty;">ผู้เข้าอบรมกรอกรหัสพนักงานของตนเอง · แยกเช็คชื่อรายช่วง · ช่วงเช้าลงเวลาหลังเวลาเริ่มจะแจ้งว่าสาย</div></div>
                 <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:700;cursor:pointer;"><input type="checkbox" checked="{{ A.f.ciOn }}" onChange="{{ A.f.onCiOn }}" style="width:18px;height:18px;">เปิดใช้</label>
               </div>
               <sc-if value="{{ A.f.ciOn }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex;flex-direction:column;gap:8px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12.5px;font-weight:700;color:#16233B;">ช่วงเช็คชื่อ · เปิดให้เช็คก่อนเริ่ม 30 นาที ถึงเวลาสิ้นสุด</span>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12.5px;font-weight:700;color:#16233B;">ช่วงเช็คชื่อ · ช่วงเช้าเปิด 07:00 น. (หลังเวลาเริ่ม = สาย) · ช่วงบ่ายเปิด 12:30 น. · ถึงเวลาสิ้นสุด</span>
                     <span style="display:flex;gap:6px;"><button onClick="{{ A.f.onCiAuto }}" style="height:32px;padding:0 10px;border:1px solid #D8DFEA;border-radius:8px;background:#fff;color:#1E5AA8;font-weight:700;font-size:12px;">สร้างเช้า/บ่ายทุกวัน</button><button onClick="{{ A.f.onCiAdd }}" style="height:32px;padding:0 10px;border:1px dashed #1E5AA8;border-radius:8px;background:#fff;color:#1E5AA8;font-weight:700;font-size:12px;">+ เพิ่มช่วง</button></span></div>
                   <sc-for list="{{ A.f.ciSessions }}" as="x" hint-placeholder-count="2">
-                    <div style="display:grid;grid-template-columns:minmax(110px,1.3fr) 128px 84px 84px 92px 40px;gap:6px;align-items:center;overflow-x:auto;">
+                    <div style="display:grid;grid-template-columns:minmax(110px,1.3fr) 128px 84px 84px 40px;gap:6px;align-items:center;overflow-x:auto;">
                       <input value="{{ x.label }}" onChange="{{ x.onLabel }}" placeholder="ชื่อช่วง" style="height:38px;border:1px solid #D8DFEA;border-radius:8px;padding:0 8px;font-size:13px;min-width:0;">
                       <input type="date" value="{{ x.date }}" onChange="{{ x.onDate }}" style="height:38px;border:1px solid #D8DFEA;border-radius:8px;padding:0 6px;font-size:12.5px;min-width:0;">
                       <input type="time" value="{{ x.start }}" onChange="{{ x.onStart }}" style="height:38px;border:1px solid #D8DFEA;border-radius:8px;padding:0 4px;font-size:12.5px;min-width:0;">
                       <input type="time" value="{{ x.end }}" onChange="{{ x.onEnd }}" style="height:38px;border:1px solid #D8DFEA;border-radius:8px;padding:0 4px;font-size:12.5px;min-width:0;">
-                      <button onClick="{{ x.onRegen }}" title="สุ่มรหัสใหม่" style="height:38px;border:1px solid #CFE0F5;border-radius:8px;background:#EEF4FC;color:#0F3A72;font-size:15px;font-weight:700;letter-spacing:2px;font-variant-numeric:tabular-nums;">{{ x.code }}</button>
                       <button onClick="{{ x.onRemove }}" style="height:38px;border:1px solid #F0C4BE;border-radius:8px;background:#fff;color:#C0392B;font-size:12px;">ลบ</button>
                     </div>
                   </sc-for>
                   <sc-if value="{{ A.f.ciNoSess }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#8A97A8;">ยังไม่มีช่วงเช็คชื่อ</div></sc-if>
-                  <div style="font-size:11.5px;color:#8A97A8;">แตะรหัสเพื่อสุ่มใหม่</div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid #EEF1F6;padding-top:12px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:12.5px;font-weight:700;color:#16233B;">รายชื่อผู้เข้าอบรมที่ผ่านการอนุมัติ · {{ A.f.ciCount }}</span>
@@ -1260,19 +1254,6 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
   </sc-if>
 
-  <sc-if value="{{ A.ciShow }}" hint-placeholder-val="{{ false }}">
-    <div style="position:fixed;inset:0;z-index:95;background:#0F2E66;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,28px);padding:24px;text-align:center;">
-      <button onClick="{{ A.ciShowClose }}" aria-label="ปิด" style="position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:22px;">×</button>
-      <div style="font-size:clamp(18px,2.4vw,28px);font-weight:600;opacity:.9;max-width:1000px;text-wrap:pretty;">{{ A.ciBig.title }}</div>
-      <div style="font-size:clamp(20px,2.8vw,34px);font-weight:700;">เช็คชื่อ · {{ A.ciBig.label }}</div>
-      <div style="font-size:clamp(14px,1.6vw,20px);opacity:.85;">รหัสห้อง</div>
-      <div style="font-size:clamp(96px,18vw,240px);font-weight:700;letter-spacing:.12em;line-height:1;font-variant-numeric:tabular-nums;">{{ A.ciBig.code }}</div>
-      <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:center;">
-        <div role="img" aria-label="QR เช็คชื่อ" style="width:150px;height:150px;border-radius:12px;background-color:#fff;background-size:86%;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;background-image:{{ A.ciBig.qrBg }};"></div>
-        <div style="display:flex;flex-direction:column;gap:6px;text-align:left;font-size:clamp(15px,1.6vw,20px);line-height:1.5;"><span>1. สแกน QR หรือเปิดลิงก์ในแชท</span><span>2. กรอกรหัสพนักงานของท่าน</span><span>3. กรอกรหัสห้องด้านบน แล้วกดยืนยัน</span></div>
-      </div>
-    </div>
-  </sc-if>
 
   <sc-if value="{{ A.usersOpen }}" hint-placeholder-val="{{ false }}">
     <div onClick="{{ A.onCloseUsers }}" style="position:fixed;inset:0;z-index:90;background:rgba(16,35,59,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;">
@@ -1503,7 +1484,6 @@ class Component extends DCLogic {
     if(fc&&!Object.keys(seats).length)return this.setFf({err:'กรุณากำหนดจำนวนที่นั่งอย่างน้อย 1 เขต'});
     if(fc&&(!course.openAt||course.openAt>=course.deadline))return this.setFf({err:'เวลาเปิดรับสมัครต้องก่อนเวลาปิดรับ'});
     if(course.checkin.on&&!course.checkin.sessions.length)return this.setFf({err:'เปิดระบบเช็คชื่อแล้ว กรุณาเพิ่มช่วงเช็คชื่ออย่างน้อย 1 ช่วง'});
-    if(course.checkin.on&&course.checkin.sessions.some(z=>!/^\d{4}$/.test(String(z.code))))return this.setFf({err:'รหัสห้องต้องเป็นตัวเลข 4 หลัก'});
     let codes=null,roundOf=null,statusOf=null;
     if(f.type!=='open'&&!fc){const p=this.impParse(f),ec=this._ec||{};
       if(p&&p.items.length){if(p.items.some(x=>isCode(x.raw)&&ec[x.code]===undefined))return this.setFf({err:'กำลังตรวจสอบรหัสพนักงาน กรุณารอสักครู่แล้วกดบันทึกอีกครั้ง'});
@@ -1539,7 +1519,7 @@ class Component extends DCLogic {
     const r=await this.N.api('ciLive',{token:s.sess.token,c:a.cid});if(!r||!r.ok)return;
     this.setA(aa=>({ciAt:Date.now(),data:Object.assign({},aa.data,{checkins:Object.assign({},aa.data.checkins||{},{[aa.cid]:r.checkins})})}));}
   ciRegen(c,sid){const ss=(c.checkin.sessions||[]).map(z=>z.id===sid?Object.assign({},z,{code:this.rand4()}):z);
-    this.aCall('saveCourse',{course:Object.assign({},c,{checkin:Object.assign({},c.checkin,{sessions:ss})}),isNew:false},'เปลี่ยนรหัสห้องแล้ว — รหัสเดิมใช้ไม่ได้');}
+    this.aCall('saveCourse',{course:Object.assign({},c,{checkin:Object.assign({},c.checkin,{sessions:ss})}),isNew:false},'เปลี่ยนรหัสยืนยันการลงทะเบียนแล้ว — รหัสเดิมใช้ไม่ได้');}
   csv(name,rows){const esc=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(esc).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();}
   fcfsExport(c){const N=this.N,d=this.state.adm.data,rk=N.fcfsRank(c,(d.regs||{})[c.id]||[]),em=k=>d.emps[k]||{};
@@ -1548,7 +1528,7 @@ class Component extends DCLogic {
       .concat(rk.map((r,i)=>[i+1,L[r.st],r.st==='withdrawn'?'':r.n,N.regionLabel(r.region),r.ref,N.fmtDT(r.at),/^X/.test(r.code)?'':r.code,r.name,r.pos||em(r.code).pos||'',r.org||em(r.code).affil||em(r.code).unit||'',r.email,"'"+r.phone,r.wdAt?N.fmtDT(r.wdAt):''])));this.toast('ดาวน์โหลดไฟล์ CSV แล้ว');}
   ciExport(c){const N=this.N,d=this.state.adm.data,ss=c.checkin.sessions||[],ck=(d.checkins||{})[c.id]||[],em=k=>d.emps[k]||{};
     this.csv(c.id+'-การเข้าอบรม.csv',[['ลำดับ','รหัสพนักงาน','ชื่อ-นามสกุล','ตำแหน่ง','สังกัด'].concat(ss.map(z=>z.label),['เข้า (ช่วง)','ร้อยละ'])]
-      .concat((c.checkin.roster||[]).map((k,i)=>{const t=ss.map(z=>{const h=ck.find(x=>x.code===k&&x.session===z.id);return h?N.hm(h.at):'-';}),n=t.filter(x=>x!=='-').length;
+      .concat((c.checkin.roster||[]).map((k,i)=>{const t=ss.map(z=>{const h=ck.find(x=>x.code===k&&x.session===z.id);return h?N.hm(h.at)+(N.ciLate(z,h.at)?' (สาย)':''):'-';}),n=t.filter(x=>x!=='-').length;
         return [i+1,k,em(k).name||'',em(k).pos||'',em(k).affil||em(k).unit||''].concat(t,[n+'/'+ss.length,ss.length?Math.round(n/ss.length*100):0]);})));this.toast('ดาวน์โหลดรายงานการเข้าอบรมแล้ว');}
   async doExport(c){const r=await this.aCall('export',{c:c.id});if(!r||!r.ok)return;
     if(r.url){window.open(r.url,'_blank');this.toast('สร้าง Google Sheets แล้ว');return;}
@@ -1812,11 +1792,11 @@ class Component extends DCLogic {
         V.rg.none=!rows.length;V.rg.count=rows.length+' รายการ';}
       if(a.tab==='checkin'&&ciOn){const ss=c.checkin.sessions||[],ck=(d.checkins||{})[c.id]||[],ro=c.checkin.roster||[],now=Date.now(),PL={open:['กำลังเปิดเช็ค','#E7F5EE','#12805C'],soon:['ยังไม่ถึงเวลา','#EEF4FC','#1E5AA8'],done:['สิ้นสุดแล้ว','#F1F4F8','#5A6B85']};
         const sel=ss.find(z=>z.id===a.ciSel)||ss.find(z=>N.ciWin(z,now)==='open')||ss[0]||{id:'',label:'—'};
-        const phoneOf=k=>{const r=rk.find(x=>x.code===k);return r?r.phone:'';},pp=(k,i,at)=>{const em=empOf(k)||{};return {key:k,no:i+1,name:em.name||'รหัส '+k,code:k,unit:em.unit||'',phone:phoneOf(k),at:at?N.hm(at)+' น.':''};};
+        const phoneOf=k=>{const r=rk.find(x=>x.code===k);return r?r.phone:'';},pp=(k,i,at)=>{const em=empOf(k)||{},lt=!!at&&N.ciLate(sel,at);return {key:k,no:i+1,name:em.name||'รหัส '+k,code:k,unit:em.unit||'',phone:phoneOf(k),at:at?N.hm(at)+' น.'+(lt?' · สาย':''):'',atFg:lt?'#9A4D00':'#12805C'};};
         const doneS=ck.filter(x=>x.session===sel.id).sort((x,y)=>x.at-y.at);
         V.ci={url:N.checkinUrl(c.id),onCopy:()=>this.copy(N.checkinUrl(c.id),'คัดลอกลิงก์เช็คชื่อแล้ว'),onExport:()=>this.ciExport(c),liveText:'อัปเดตอัตโนมัติทุก 15 วินาที'+(a.ciAt?' · ล่าสุด '+new Date(a.ciAt).toTimeString().slice(0,8):''),
-          sessions:ss.map(z=>{const w=N.ciWin(z,now),n=ck.filter(x=>x.session===z.id).length,on=z.id===sel.id;return {key:z.id,label:z.label,time:N.fmtDs(N.toMs(z.date))+' · '+z.start+'–'+z.end+' น.',code:z.code,n,total:ro.length,w:(ro.length?n/ro.length*100:0)+'%',pill:PL[w][0],pBg:PL[w][1],pFg:PL[w][2],bd:on?'#1E5AA8':'#E6EAF2',
-            onSel:()=>this.setA({ciSel:z.id}),onShow:ev=>{ev.stopPropagation();this.setA({ciShow:z.id});},onRegen:ev=>{ev.stopPropagation();if(window.confirm('สุ่มรหัสห้องใหม่สำหรับ '+z.label+'? รหัสเดิมจะใช้ไม่ได้'))this.ciRegen(c,z.id);}};}),
+          sessions:ss.map(z=>{const w=N.ciWin(z,now),n=ck.filter(x=>x.session===z.id).length,on=z.id===sel.id,nl=ck.filter(x=>x.session===z.id&&N.ciLate(z,x.at)).length;return {key:z.id,lateTxt:nl?'สาย '+nl+' คน':'',label:z.label,time:N.fmtDs(N.toMs(z.date))+' · '+z.start+'–'+z.end+' น.',code:z.code,n,total:ro.length,w:(ro.length?n/ro.length*100:0)+'%',pill:PL[w][0],pBg:PL[w][1],pFg:PL[w][2],bd:on?'#1E5AA8':'#E6EAF2',
+            onSel:()=>this.setA({ciSel:z.id}),onShow:ev=>{ev.stopPropagation();this.setA({ciShow:z.id});},onRegen:ev=>{ev.stopPropagation();if(window.confirm('สุ่มรหัสยืนยันการลงทะเบียนใหม่สำหรับ '+z.label+'? รหัสเดิมจะใช้ไม่ได้'))this.ciRegen(c,z.id);}};}),
           selLabel:sel.label,missing:ro.filter(k=>!doneS.find(x=>x.code===k)).map((k,i)=>pp(k,i)),done:doneS.map((x,i)=>pp(x.code,i,x.at))};
         V.ci.missN=V.ci.missing.length;V.ci.doneN=V.ci.done.length;V.ci.noMissing=!V.ci.missN;V.ci.noDone=!V.ci.doneN;}
       V.reOpen=!!a.re;if(a.re){const e=a.re,v=e.v,o=e.o;
@@ -1827,7 +1807,7 @@ class Component extends DCLogic {
           chText:ch.length?'แก้ไข '+ch.length+' รายการ: '+ch.map(z=>z[1]).join(', '):'ยังไม่มีการเปลี่ยนแปลง',hasErr:!!e.err,err:e.err,saveOff:off,saveBg:off?'#9CC9B5':'#12805C',saveLabel:e.busy?'กำลังบันทึก…':'บันทึกข้อมูล',
           onGo:()=>this.setA(z=>({re:Object.assign({},z.re,{step:'edit'})})),onClose:()=>this.reClose(),onSave:()=>this.reSave()};}
       const big=ciOn&&(c.checkin.sessions||[]).find(z=>z.id===a.ciShow);V.ciShow=!!big;V.ciShowClose=()=>this.setA({ciShow:''});
-      if(big)V.ciBig={title:c.title+' · รุ่นที่ '+c.round,label:big.label,code:big.code,qrBg:(()=>{const q=this.qr(N.checkinUrl(c.id),6);return q?'url("'+q+'")':'none';})()};
+      if(big)V.ciBig={title:c.title+' · รุ่นที่ '+c.round,label:big.label,code:big.code};
       if(a.tab==='link'){const url=fc?N.fcfsUrl(c.id):N.formUrl(c.id),cu=N.formUrl(c.id,'count'),qr=this.qr(url,6);
         const memo=fc?'ขอประชาสัมพันธ์ให้พนักงานสังกัด '+N.fcfsRegions(c).map(k=>N.regionLabel(k)+' ('+c.regionSeats[k]+' ที่นั่ง)').join(', ')+' สมัครเข้ารับการฝึกอบรมหลักสูตร "'+c.title+'" รุ่นที่ '+c.round+' ด้วยตนเองผ่านระบบออนไลน์ที่ '+url+' เปิดรับสมัคร'+N.fmtDw(c.openAt||Date.now())+' เวลา '+N.hm(c.openAt||Date.now())+' น. ถึง'+N.fmtDw(c.deadline)+' เวลา '+N.hm(c.deadline)+' น. (ผู้สมัครก่อนได้รับสิทธิ์ก่อน เมื่อที่นั่งเต็มจะรับเป็นรายชื่อสำรอง)':'ขอให้หน่วยงานดำเนินการ'+(c.type==='confirm'?'ยืนยันรายชื่อ':c.who==='self'?'แจ้งให้บุคลากรสมัคร':'เสนอรายชื่อ')+'ผู้เข้ารับการฝึกอบรมหลักสูตร "'+c.title+'" รุ่นที่ '+c.round+' ผ่านระบบออนไลน์ที่ '+url+' (เข้าสู่ระบบด้วยรหัสพนักงาน) ภายใน'+N.fmtDw(c.deadline)+' เวลา '+N.hm(c.deadline)+' น.';
         V.lk={url,countUrl:cu,hasCount:!fc,hint:fc?'ลิงก์สมัครสำหรับพนักงาน · สมัครด้วยรหัสพนักงานของตนเอง':'ลิงก์เดียวสำหรับทุกหน่วยงาน · ผู้กรอกเข้าด้วยรหัสพนักงานของตนเอง',hasCi:ciOn,ciUrl:N.checkinUrl(c.id),onCopyCi:()=>this.copy(N.checkinUrl(c.id),'คัดลอกลิงก์เช็คชื่อแล้ว'),qrBg:qr?'url("'+qr+'")':'none',onCopy:()=>this.copy(url,'คัดลอกลิงก์แล้ว'),onCopyCount:()=>this.copy(cu,'คัดลอกลิงก์ดูจำนวนแล้ว'),onMemo:()=>this.copy(memo,'คัดลอกข้อความแนบบันทึกแล้ว'),

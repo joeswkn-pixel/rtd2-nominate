@@ -42,7 +42,8 @@ const regionLabel=k=>{const a=AFFILS.find(x=>x.key===String(k));return a?a.label
 const affOrd=k=>{const i=AFFILS.findIndex(x=>x.key===String(k));return i<0?999:i;};
 const fcfsRegions=c=>Object.keys(c.regionSeats||{}).filter(k=>+c.regionSeats[k]>0).sort((a,b)=>affOrd(a)-affOrd(b));
 const regionSum=(c,ranked)=>fcfsRegions(c).map(k=>{const rs=ranked.filter(r=>String(r.region)===k);return {region:+k,seats:+c.regionSeats[k],taken:rs.filter(r=>r.st==='seat').length,wait:rs.filter(r=>r.st==='wait').length};});
-const ciWin=(s,now)=>{const a=toMs(s.date,s.start)-30*6e4,b=toMs(s.date,s.end);return now<a?'soon':now>b?'done':'open';};
+const ciLate=(s,at)=>Number(String(s.start).split(':')[0])<12&&at>=toMs(s.date,s.start)+6e4, // ช่วงเช้า: ลงเวลาหลังเวลาเริ่ม = สาย
+ciWin=(s,now)=>{const st=toMs(s.date,s.start),a=Math.min(st-30*6e4,toMs(s.date,Number(String(s.start).split(':')[0])<12?'07:00':'12:30')),b=toMs(s.date,s.end);return now<a?'soon':now>b?'done':'open';};
 const normCode=c=>{c=String(c==null?'':c).trim();return /^\d+$/.test(c)?String(Number(c)):c;};
 const isClosed=c=>!c||c.status!=='open'||Date.now()>c.deadline;
 const active=(c,r)=>c.type==='fcfs'?r.status!=='withdrawn':c.type==='confirm'?(r.status==='absent'?!!r.sub:(r.status==='attend'||!!c.defaultAttend)):c.type==='nominate'?!!r.selected:true;
@@ -176,8 +177,9 @@ function exportTable(c,rows,subs,empOf,unitOf){
 // ---------- backend จำลอง ----------
 const MOCK=(function(){
   let MEM=null;const IS_MOCK=(()=>{try{return new URL(location.href).searchParams.has('mock');}catch(e){return false;}})();
-  const load=()=>{if(IS_MOCK){if(!MEM)MEM=seed();return MEM;}try{const d=JSON.parse(localStorage.getItem(DBK)||'null');if(d&&d.v===1)return d;}catch(e){}const d=seed();save(d);return d;};
-  const save=d=>{if(IS_MOCK){MEM=d;return;}try{localStorage.setItem(DBK,JSON.stringify(d));}catch(e){}};
+  const SHARE=(()=>{try{const v=new URL(location.href).searchParams.get('mock')||'';if(v.indexOf('share')!==0)return null;const p=window.parent;if(!p||p===window)return null;void p.document;return {p,k:'__nom2_'+v};}catch(e){return null;}})(); // ?mock=share… = หลายหน้าใน Mockup ใช้ข้อมูลจำลองชุดเดียวกัน
+  const load=()=>{if(IS_MOCK){if(SHARE){try{const t=SHARE.p[SHARE.k];if(t)return JSON.parse(t);}catch(e){}if(!MEM)MEM=seed();save(MEM);return MEM;}if(!MEM)MEM=seed();return MEM;}try{const d=JSON.parse(localStorage.getItem(DBK)||'null');if(d&&d.v===1)return d;}catch(e){}const d=seed();save(d);return d;};
+  const save=d=>{if(IS_MOCK){MEM=d;if(SHARE){try{SHARE.p[SHARE.k]=JSON.stringify(d);}catch(e){}}return;}try{localStorage.setItem(DBK,JSON.stringify(d));}catch(e){}};
   const empOf=k=>EMP.get(normCode(k))||null,unitOf=id=>UNIT.get(id)||null;
   const resOf=(c,o)=>({ref:o.ref,at:o.at,st:o.st,n:o.n,cap:o.cap||(+(c.regionSeats||{})[String(o.region)]||0),region:o.region,name:o.name,org:o.org||'',email:maskEmail(o.email),first:o.first||'',wdAt:o.wdAt||0});
   const empPub=e=>e&&{code:e.code,name:e.name,pos:e.pos,level:e.level,affil:e.affil,uid:e.uid,region:e.region,unit:(unitOf(e.uid)||{}).short||''};
@@ -305,12 +307,12 @@ const MOCK=(function(){
       if(!/^\d{4,6}$/.test(code))return {ok:false,error:'กรุณากรอกรหัสพนักงาน 4–6 หลัก'};
       if((c.checkin.roster||[]).map(normCode).indexOf(code)<0)return {ok:false,error:'ไม่พบรหัสนี้ในรายชื่อผู้เข้าอบรม กรุณาติดต่อผู้ประสานงานหลักสูตร'};
       const e=empOf(code);return {ok:true,emp:e?empPub(e):{code,name:'รหัส '+code,pos:'',unit:'',affil:''},done:((d.cks||{})[c.id]||[]).filter(k=>k.code===code).map(k=>({session:k.session,at:k.at}))};},
-    ciSubmit(x){const d=load(),c=C(d,x.c),code=normCode(x.code),room=String(x.room||'').trim();if(!c||!c.checkin||!c.checkin.on)return {ok:false,error:'ไม่พบหลักสูตร'};
+    ciSubmit(x){const d=load(),c=C(d,x.c),code=normCode(x.code);if(!c||!c.checkin||!c.checkin.on)return {ok:false,error:'ไม่พบหลักสูตร'};
       if((c.checkin.roster||[]).map(normCode).indexOf(code)<0)return {ok:false,error:'ไม่พบรหัสนี้ในรายชื่อผู้เข้าอบรม'};
       const now=Date.now(),open=(c.checkin.sessions||[]).filter(s=>ciWin(s,now)==='open');if(!open.length)return {ok:false,error:'ขณะนี้ไม่อยู่ในช่วงเวลาเช็คชื่อ'};
-      const s=open.find(z=>String(z.code)===room);if(!s)return {ok:false,error:'รหัสห้องไม่ถูกต้อง กรุณาดูรหัส 4 หลักที่วิทยากรแสดงบนจออีกครั้ง'};
+      const s=open[0];
       d.cks=d.cks||{};const L=d.cks[c.id]=d.cks[c.id]||[];const had=L.find(k=>k.code===code&&k.session===s.id);
-      if(had)return {ok:true,already:true,session:s.label,at:had.at};L.push({session:s.id,code,at:now});save(d);return {ok:true,session:s.label,at:now};},
+      if(had)return {ok:true,already:true,session:s.label,at:had.at,late:ciLate(s,had.at),start:s.start};L.push({session:s.id,code,at:now});save(d);return {ok:true,session:s.label,at:now,late:ciLate(s,now),start:s.start};},
     ciLive(x){const d=load();sessUser(d,x.token);return {ok:true,checkins:((d.cks||{})[String(x.c||'').toUpperCase()]||[])};},
     uploadCover(x){const d=load();sessUser(d,x.token);return {ok:true,url:'data:'+x.mime+';base64,'+x.data};},
     adminEditReg(x){const d=load(),u=sessUser(d,x.token),c=C(d,x.c);if(!c||c.type!=='fcfs')return {ok:false,error:'ไม่พบหลักสูตร'};
@@ -342,7 +344,7 @@ const formUrl=(cid,view)=>{let b=String(CFG.FORM_URL||'').trim();if(!b)b=locatio
 
 const sib=(file,cid)=>{let b=String(CFG.FORM_URL||'').trim()||location.href;b=b.split('#')[0].split('?')[0];b=b.slice(0,b.lastIndexOf('/')+1)+encodeURIComponent(file);const q=[];if(cid)q.push('c='+encodeURIComponent(cid));if(DEMO_Q){try{const p=new URL(location.href).searchParams;q.push(p.has('mock')?'mock':'demo');}catch(e){}}return b+(q.length?'?'+q.join('&'):'');};
 const fcfsUrl=cid=>sib(CFG.FCFS_PAGE||'Self Registration FCFS.dc.html',cid),checkinUrl=cid=>sib(CFG.CHECKIN_PAGE||'Check-in.dc.html',cid);
-window.NOM2={CFG,LIVE,api,formUrl,fcfsUrl,checkinUrl,FORMATS,APPS,appName,placeText,maskEmail,fcfsPhase,fcfsRank,fcfsRegions,AFFILS,regionLabel,regionSum,ciWin,pad4,fmtD,fmtDw,fmtDs,fmtDT,fmtRange,hm,iso,toMs,leftText,REASONS,TYPES,WHO,normCode,isClosed,active,reasonText,validate,
+window.NOM2={CFG,LIVE,api,formUrl,fcfsUrl,checkinUrl,ciLate,FORMATS,APPS,appName,placeText,maskEmail,fcfsPhase,fcfsRank,fcfsRegions,AFFILS,regionLabel,regionSum,ciWin,pad4,fmtD,fmtDw,fmtDs,fmtDT,fmtRange,hm,iso,toMs,leftText,REASONS,TYPES,WHO,normCode,isClosed,active,reasonText,validate,
   demoCodes:[{code:DEMO.mgr.code,label:'ผจก.สาขาขอนแก่น'},{code:DEMO.mgr2.code,label:'ผจก.สาขาหนองคาย'},{code:DEMO.staff.code,label:'พนักงาน สาขาขอนแก่น'},{code:DEMO.qc.code,label:'นักวิทย์ งคน.6'},{code:BASE.emps.find(e=>e.region===0).code,label:'พนักงาน สนญ.'}],
   demoUsers:[{email:'admin.rtc2@pwa.co.th',label:'ผู้ดูแลระบบ'},{email:'kanokporn.s@pwa.co.th',label:'เจ้าหน้าที่'}],
   resetDemo:()=>MOCK.reset(),UNITS:BASE.units};
